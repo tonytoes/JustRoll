@@ -1,0 +1,20 @@
+using UnityEngine;
+
+public class ParticleScript : MonoBehaviour
+{
+    public Vector3 speed;
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+       transform.Rotate(speed.x * Time.deltaTime,
+           speed.y * Time.deltaTime,
+           speed.z * Time.deltaTime
+       );
+    }
+}
