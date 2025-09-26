@@ -2,21 +2,51 @@ using UnityEngine;
 
 public class PlayerHealth : MonoBehaviour
 {
+    public int maxHealth = 5;
+    public int health;
 
-    public float health = 100;
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    public void addHealth(float amount)
+    void Start()
     {
-        health += amount;
+        health = maxHealth;
     }
 
-    public void DecreaseHealth(float amount)
+    public void TakeDamage(int damage)
     {
-        health -= amount;
+        health -= damage;
+        health = Mathf.Clamp(health, 0, maxHealth);
+
+        Debug.Log("Player took damage! Current health: " + health);
+
         if (health <= 0)
         {
-            health = 0;
+            Die();
+        }
+    }
+
+    void Die()
+    {
+        GameOverManager gameOver = Object.FindFirstObjectByType<GameOverManager>();
+        if (gameOver != null)
+        {
+            gameOver.ShowGameOver();
+        }
+
+        gameObject.SetActive(false);
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Hazard"))
+        {
+            TakeDamage(1);
+        }
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Hazard"))
+        {
+            TakeDamage(1);
         }
     }
 }

@@ -4,7 +4,7 @@ using UnityEngine;
 public class CoinCollection : MonoBehaviour
 {
     private int Pickup = 0;
-    public AudioClip coinSFX;   
+    public AudioClip coinSFX2;   
     public float volume = 1f;   
 
     public TextMeshProUGUI coinText;
@@ -21,7 +21,7 @@ public class CoinCollection : MonoBehaviour
             Pickup++;
             coinText.text = Pickup.ToString("D4");
             Debug.Log(Pickup);
-            AudioSource.PlayClipAtPoint(coinSFX, transform.position, volume);
+            AudioSource.PlayClipAtPoint(coinSFX2, transform.position, volume);
             Destroy(other.gameObject);
         }
     }

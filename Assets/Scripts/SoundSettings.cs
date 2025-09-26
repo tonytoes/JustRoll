@@ -20,29 +20,27 @@ public class SoundSettings : MonoBehaviour
 
     private void Start()
     {
-        // Basic reference checks
+       
         if (volumeSlider == null || soundIcon == null || masterMixer == null || muteButton == null)
         {
-            Debug.LogError("[SoundSettings] One or more references not assigned in the Inspector.");
             enabled = false;
             return;
         }
 
-        // Hook up listeners
+        
         volumeSlider.onValueChanged.AddListener(SetVolume);
         muteButton.onClick.AddListener(ToggleMute);
 
-        // Load saved data
+        
         float savedVolume = PlayerPrefs.GetFloat(VolumeKey, 100f);
         lastVolume = PlayerPrefs.GetFloat(LastVolumeKey, savedVolume);
         isMuted = PlayerPrefs.GetInt(IsMutedKey, 0) == 1;
 
-        // Initialize UI and audio
         float initial = isMuted ? 0f : savedVolume;
-        volumeSlider.SetValueWithoutNotify(initial); // set visual without calling SetVolume twice
+        volumeSlider.SetValueWithoutNotify(initial); 
         SetVolume(initial);
 
-        // check mixer parameter exists
+        
         float tmp;
         if (!masterMixer.GetFloat("MasterVolume", out tmp))
         {
@@ -54,13 +52,13 @@ public class SoundSettings : MonoBehaviour
 
     private void SetVolume(float value)
     {
-        // Save slider value (0..100 expected)
+        
         PlayerPrefs.SetFloat(VolumeKey, value);
 
-        // If slider value is exactly 0 -> mute (use -80 dB). Otherwise use logarithmic conversion.
+       
         if (value <= 0f)
         {
-            masterMixer.SetFloat("MasterVolume", -80f); // effectively silence
+            masterMixer.SetFloat("MasterVolume", -80f); 
             isMuted = true;
         }
         else
@@ -73,7 +71,7 @@ public class SoundSettings : MonoBehaviour
 
         UpdateIcon(value);
 
-        // persist state
+       
         PlayerPrefs.SetInt(IsMutedKey, isMuted ? 1 : 0);
         PlayerPrefs.SetFloat(LastVolumeKey, lastVolume);
 
@@ -90,26 +88,25 @@ public class SoundSettings : MonoBehaviour
     {
         if (isMuted)
         {
-            // Unmute: restore lastVolume (ensure >0)
+            
             float toRestore = (lastVolume <= 0f) ? PlayerPrefs.GetFloat(LastVolumeKey, 100f) : lastVolume;
-            if (toRestore <= 0f) toRestore = 100f; // fallback
+            if (toRestore <= 0f) toRestore = 100f; 
             Debug.Log($"[SoundSettings] Unmuting. Restoring to {toRestore}");
-            volumeSlider.value = toRestore; // will trigger SetVolume via listener
+            volumeSlider.value = toRestore; 
         }
         else
         {
-            // Mute: save current slider value then snap to 0
-            lastVolume = volumeSlider.value;
+            
             if (lastVolume <= 0f) lastVolume = PlayerPrefs.GetFloat(LastVolumeKey, 100f);
             PlayerPrefs.SetFloat(LastVolumeKey, lastVolume);
             Debug.Log($"[SoundSettings] Muting. Saving lastVolume={lastVolume}");
-            volumeSlider.value = 0f; // will trigger SetVolume via listener
+            volumeSlider.value = 0f; 
         }
     }
 
     private void OnDestroy()
     {
-        // cleanup listeners
+        
         if (volumeSlider != null) volumeSlider.onValueChanged.RemoveListener(SetVolume);
         if (muteButton != null) muteButton.onClick.RemoveListener(ToggleMute);
     }
